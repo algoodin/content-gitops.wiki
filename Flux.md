@@ -1,0 +1,1 @@
+Flux runs in a K8s cluster and monitors the GIT repo. If you make changes to the K8s manifest or the app, it syncs and applies changes to the cluster. It fits in the automated deployment or continuous deployment section of the DevOps infinity cycle. 

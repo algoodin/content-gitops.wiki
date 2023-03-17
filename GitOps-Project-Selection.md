@@ -2,6 +2,7 @@ There are many different ways to implement a CI/CD pipeline depending on how an 
 
 * **Config Management / IaC:**
 * **Planning, Coding, VCS, Repo, Building / CI, Release gating:** Github
+* **IaC:** K8s manifests
 * **Testing / QA:** ?
 * **Containers:** Docker
 * **Container Image Registry:** Dockerhub

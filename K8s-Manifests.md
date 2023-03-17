@@ -1,0 +1,1 @@
+K8s Manifests are IaC yaml files and will live within Github repo alongside the application source code. These deploy services and pods to the K8s cluster. These manifests will be versioned using Github so changes can be tracked. 

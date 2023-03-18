@@ -1,3 +1,28 @@
 Flux runs as a pod deployment within a K8s cluster and monitors the GIT repo. If you make changes to the K8s manifest or the app, it uses the Github API to sync the code within the GIT repo and apply changes / performs installations to the cluster using the K8s API. It fits in the automated deployment or continuous deployment section of the DevOps infinity cycle.
 
 Hands-on GitOps explains how to install and configure Flux but is missing explanation about the K8s cluster or Docker Hub setup process. 
+
+**Install Flux**
+
+Ubuntu:
+sudo apt-get install flux
+
+CentOS:
+sudo yum -y install flux
+
+
+**Check Version**
+fluxctl version
+
+**Export environment variables for flux**
+export GHUSER=algoodin
+env | grep GH
+
+
+**Deploy flux to node**
+$ fluxctl install \
+--git-user=${GHUSER} \
+--git-email=${GHUSER}@users.noreply.github.com \
+--git-url=git@github.com:${GHUSER}/content-gitops \
+--git-path=namespaces,workloads \
+--namespace=flux | kubectl apply -f -

@@ -4,15 +4,16 @@ Hands-on GitOps explains how to install and configure Flux but is missing explan
 
 **Install Flux**
 
-Ubuntu:
-sudo apt-get install flux
-
-CentOS:
-sudo yum -y install flux
+curl -s https://fluxcd.io/install.sh | sudo bash
 
 
 **Check Version**
 fluxctl version
+
+
+**Create namespace for flux or else the --namespace=flux command will fail**
+kubectl create namespace flux
+
 
 **Export environment variables for flux**
 export GHUSER=algoodin

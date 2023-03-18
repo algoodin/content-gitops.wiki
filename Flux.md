@@ -37,3 +37,16 @@ kubectl identity --k8s-fwd-ns flux
 
 #Name the key to match env 'qa' or 'prod'
 #Check the Allow write access box
+
+TROUBLESHOOTING
+
+**Analyze the yaml used to install flux**
+look in docs directory at flux_install_yaml.md
+
+**Display the log produced by fluid**
+kubectl -n flux logs deployment/flux
+
+**Display details about the flux pod running**
+kubectl -n flux get pods
+copy the unique pod name to clipboard
+kubectl -n flux describe pod [copied pod name]

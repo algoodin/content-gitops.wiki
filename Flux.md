@@ -27,3 +27,13 @@ $ fluxctl install \
 --git-url=git@github.com:${GHUSER}/content-gitops \
 --git-path=namespaces,workloads \
 --namespace=flux | kubectl apply -f -
+
+**Verify flux deployment to K8s node**
+kubectl get pods --all-namespaces
+kubectl -n flux rollout status deployment/flux
+
+**Get flux RSA key to input into Github Settings > Deploy Keys**
+kubectl identity --k8s-fwd-ns flux
+
+#Name the key to match env 'qa' or 'prod'
+#Check the Allow write access box

@@ -16,13 +16,10 @@
 
 **Add the docker repo**
 
-`sudo add-apt-repository \`
-
-`"deb [arch=amd64] https://download.docker.com/linux/ubuntu \`
-
-`$(lsb_release -cs) \`
-
-`stable"`
+    sudo add-apt-repository \
+    "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
+    $(lsb_release -cs) \
+    stable"
 
 
 **Anytime you add a repo, you have to update**
@@ -57,11 +54,9 @@ _Repeat all of these commands for the other two nodes_
 
 **Add the repo by outputting to a file Kubernetes.list**
 
-`cat << EOF | sudo tee /etc/apt/sources.list.d/kubernetes.list`
-
-`deb https://apt.kubernetes.io/ kubernetes-xenial main`
-
-`EOF`
+    cat << EOF | sudo tee /etc/apt/sources.list.d/kubernetes.list
+    deb https://apt.kubernetes.io/ kubernetes-xenial main
+    EOF
 
 
 **Update after adding repo as always**
@@ -118,9 +113,9 @@ _Here we are specifying a specific version_
 
 _You should get Server Version as well as Client Version. Displaying the server version means that we were successful communicating with the server api_
 
-`Client Version: version.Info{Major:"1", Minor:"15", GitVersion:"v1.15.7", GitCommit:"6c143d35bb11d74970e7bc0b6c45b6bfdffc0bd4", GitTreeState:"clean", BuildDate:"2019-12-11T12:42:56Z", GoVersion:"go1.12.12", Compiler:"gc", Platform:"linux/amd64"}`
+    Client Version: version.Info{Major:"1", Minor:"15", GitVersion:"v1.15.7", GitCommit:"6c143d35bb11d74970e7bc0b6c45b6bfdffc0bd4", GitTreeState:"clean", BuildDate:"2019-12-11T12:42:56Z", GoVersion:"go1.12.12", Compiler:"gc", Platform:"linux/amd64"}
 
-`Server Version: version.Info{Major:"1", Minor:"15", GitVersion:"v1.15.12", GitCommit:"e2a822d9f3c2fdb5c9bfbe64313cf9f657f0a725", GitTreeState:"clean", BuildDate:"2020-05-06T05:09:48Z", GoVersion:"go1.12.17", Compiler:"gc", Platform:"linux/amd64"}`
+    Server Version: version.Info{Major:"1", Minor:"15", GitVersion:"v1.15.12", GitCommit:"e2a822d9f3c2fdb5c9bfbe64313cf9f657f0a725", GitTreeState:"clean", BuildDate:"2020-05-06T05:09:48Z", GoVersion:"go1.12.17", Compiler:"gc", Platform:"linux/amd64"}
 
 
 The `kubeadm init` command should output a kubeadm join command containing a token and hash. Copy that command and run it with sudo on both worker nodes. It should look something like this:
@@ -142,13 +137,10 @@ _If you have trouble with line breaks, just paste the command into a text editor
 _You should see all three of your nodes listed. It should look something like this:_
 
 
-`NAME                           STATUS     ROLES    AGE     VERSION`
-
-`f8bbdd78c31c.mylabserver.com   NotReady   master   4m22s   v1.15.7`
-
-`f8bbdd78c32c.mylabserver.com   NotReady   <none>   85s     v1.15.7`
-
-`f8bbdd78c33c.mylabserver.com   NotReady   <none>   79s     v1.15.7`
+    NAME                           STATUS     ROLES    AGE     VERSION
+    f8bbdd78c31c.mylabserver.com   NotReady   master   4m22s   v1.15.7
+    f8bbdd78c32c.mylabserver.com   NotReady   <none>   85s     v1.15.7
+    f8bbdd78c33c.mylabserver.com   NotReady   <none>   79s     v1.15.7
 
 
 _Note: The nodes are expected to have a STATUS of NotReady at this point_
@@ -188,13 +180,10 @@ _Apply just puts a configuration into our cluster. We're pulling the yaml for fl
 _You should see all three of your servers listed, and all should have a STATUS of "Ready". It should look something like this:_
 
 
-`NAME                           STATUS   ROLES    AGE   VERSION`
-
-`f8bbdd78c31c.mylabserver.com   Ready    master   15m   v1.15.7`
-
-`f8bbdd78c32c.mylabserver.com   Ready    <none>   12m   v1.15.7`
-
-`f8bbdd78c33c.mylabserver.com   Ready    <none>   12m   v1.15.7`
+    NAME                           STATUS   ROLES    AGE   VERSION
+    f8bbdd78c31c.mylabserver.com   Ready    master   15m   v1.15.7
+    f8bbdd78c32c.mylabserver.com   Ready    <none>   12m   v1.15.7
+    f8bbdd78c33c.mylabserver.com   Ready    <none>   12m   v1.15.7
 
 
 _Note: It may take a few moments for all nodes to enter the "Ready" status, so if they are not all "Ready", wait a few moments and try again._
@@ -204,31 +193,19 @@ _It is also a good idea to verify that the Flannel pods are up and running. Run 
 _Expected output:_
 
 
-`NAME                                                   READY   STATUS    RESTARTS   AGE`
-
-`coredns-5d4dd4b4db-4hx4f                               1/1     Running   0          15m`
-
-`coredns-5d4dd4b4db-jb6gz                               1/1     Running   0          15m`
-
-`etcd-f8bbdd78c31c.mylabserver.com                      1/1     Running   0          14m`
-
-`kube-apiserver-f8bbdd78c31c.mylabserver.com            1/1     Running   0          15m`
-
-`kube-controller-manager-f8bbdd78c31c.mylabserver.com   1/1     Running   0          15m`
-
-`kube-flannel-ds-amd64-mh2c7                            1/1     Running   0          71s`
-
-`kube-flannel-ds-amd64-qk7zl                            1/1     Running   0          71s`
-
-`kube-flannel-ds-amd64-srnb6                            1/1     Running   0          71s`
-
-`kube-proxy-2g26k                                       1/1     Running   0          13m`
-
-`kube-proxy-cqls4                                       1/1     Running   0          15m`
-
-`kube-proxy-x7qwl                                       1/1     Running   0          12m`
-
-`kube-scheduler-f8bbdd78c31c.mylabserver.com            1/1     Running   0          14m`
+    NAME                                                   READY   STATUS    RESTARTS   AGE
+    coredns-5d4dd4b4db-4hx4f                               1/1     Running   0          15m
+    coredns-5d4dd4b4db-jb6gz                               1/1     Running   0          15m
+    etcd-f8bbdd78c31c.mylabserver.com                      1/1     Running   0          14m
+    kube-apiserver-f8bbdd78c31c.mylabserver.com            1/1     Running   0          15m
+    kube-controller-manager-f8bbdd78c31c.mylabserver.com   1/1     Running   0          15m
+    kube-flannel-ds-amd64-mh2c7                            1/1     Running   0          71s
+    kube-flannel-ds-amd64-qk7zl                            1/1     Running   0          71s
+    kube-flannel-ds-amd64-srnb6                            1/1     Running   0          71s
+    kube-proxy-2g26k                                       1/1     Running   0          13m
+    kube-proxy-cqls4                                       1/1     Running   0          15m
+    kube-proxy-x7qwl                                       1/1     Running   0          12m
+    kube-scheduler-f8bbdd78c31c.mylabserver.com            1/1     Running   0          14m
 
 
 _You should have three pods with "flannel" in the name, and all three should have a status of "Running"._

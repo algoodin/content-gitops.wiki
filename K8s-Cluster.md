@@ -37,7 +37,7 @@
 `sudo apt-mark hold docker-ce`
 
 
-**You can verify that docker is working by running this command:**
+**Verify that docker is working**
 
 `sudo docker version`
 
@@ -55,7 +55,7 @@ _Repeat all of these commands for the other two nodes_
 `curl -s https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key add -`
 
 
-**Add the repo -- outputting file**
+**Add the repo by outputting to a file Kubernetes.list**
 
 `cat << EOF | sudo tee /etc/apt/sources.list.d/kubernetes.list`
 
@@ -69,7 +69,9 @@ _Repeat all of these commands for the other two nodes_
 `sudo apt-get update`
 
 
-**Install actual K8s packages -- specific packages**
+**Install actual K8s packages**
+
+_Here we are specifying a specific version_
 
 `sudo apt-get install -y kubelet=1.15.7-00 kubeadm=1.15.7-00 kubectl=1.15.7-00`
 
@@ -84,13 +86,9 @@ _Repeat all of these commands for the other two nodes_
 `kubeadm version`
 
 
-K8s Components
-* kubeadm will allow me to build the cluster more efficiently. It will establish the control pane service on the control plane node as a container
-* kubelet is an agent
-* kubectl is our cli
 ## Kubernetes Components
-* There are many important components that make up Kubernetes.  
-* kubeadm is a tool that automates much of the cluster setup
+* There are many important components that make up Kubernetes.
+* kubeadm is a tool that automates much of the cluster setup. It allows us to build it more efficiently and establishes the control plane service on the control plane node as a container
 * kubelet is an essential component to the cluster because it is an agent on each node that serves as a middle man between K8s API and docker containers. Manages each node by telling containers to spin up spin down
 * kubectl is a tool that lets us administer the cluster
 * NOTE: There are some issues being reported when installing version 1.12.2-00 from the Kubernetes ubuntu repositories. Please use version 1.15.7-00 for kubelet, kubeadm, and kubectl.
@@ -105,7 +103,7 @@ K8s Components
 `sudo kubeadm init --pod-network-cidr=10.244.0.0/16`
 
 
-**Set up the local kubeconfig.**
+**Set up the local kubeconfig**
 
 `mkdir -p $HOME/.kube`
 
@@ -114,85 +112,125 @@ K8s Components
 `sudo chown $(id -u):$(id -g) $HOME/.kube/config`
 
 
-**Verify that the cluster is responsive and that kubectl is working.**
+**Verify that the cluster is responsive and that kubectl is working**
 
 `kubectl version`
 
+_You should get Server Version as well as Client Version. Displaying the server version means that we were successful communicating with the server api_
 
-You should get Server Version as well as Client Version. Displaying the server version means that we were successful communicating with the server api
-
-Client Version: version.Info{Major:"1", Minor:"15", GitVersion:"v1.15.7", GitCommit:"6c143d35bb11d74970e7bc0b6c45b6bfdffc0bd4", GitTreeState:"clean", BuildDate:"2019-12-11T12:42:56Z", GoVersion:"go1.12.12", Compiler:"gc", Platform:"linux/amd64"}
-Server Version: version.Info{Major:"1", Minor:"15", GitVersion:"v1.15.12", GitCommit:"e2a822d9f3c2fdb5c9bfbe64313cf9f657f0a725", GitTreeState:"clean", BuildDate:"2020-05-06T05:09:48Z", GoVersion:"go1.12.17", Compiler:"gc", Platform:"linux/amd64"}
-
-The kubeadm init command should output a kubeadm join command containing a token and hash. Copy that command and run it with sudo on both worker nodes. It should look something like this:
-
-sudo kubeadm join $some_ip:6443 --token $some_token --discovery-token-ca-cert-hash $some_hash
-
-sudo kubeadm join <IP_ADDRESS> --token <TOKEN> \
-    --discovery-token-ca-cert-hash sha256:<HASH>
-
-If you have trouble with line breaks, just paste the command into a text editor, remove the line breaks and paste it back into the terminal
+`Client Version: version.Info{Major:"1", Minor:"15", GitVersion:"v1.15.7", GitCommit:"6c143d35bb11d74970e7bc0b6c45b6bfdffc0bd4", GitTreeState:"clean", BuildDate:"2019-12-11T12:42:56Z", GoVersion:"go1.12.12", Compiler:"gc", Platform:"linux/amd64"}`
+`Server Version: version.Info{Major:"1", Minor:"15", GitVersion:"v1.15.12", GitCommit:"e2a822d9f3c2fdb5c9bfbe64313cf9f657f0a725", GitTreeState:"clean", BuildDate:"2020-05-06T05:09:48Z", GoVersion:"go1.12.17", Compiler:"gc", Platform:"linux/amd64"}`
 
 
-From your Kube Master node, verify that all nodes have successfully joined the cluster:
-kubectl get nodes
+The `kubeadm init` command should output a kubeadm join command containing a token and hash. Copy that command and run it with sudo on both worker nodes. It should look something like this:
 
-You should see all three of your nodes listed. It should look something like this:
-NAME                           STATUS     ROLES    AGE     VERSION
-f8bbdd78c31c.mylabserver.com   NotReady   master   4m22s   v1.15.7
-f8bbdd78c32c.mylabserver.com   NotReady   <none>   85s     v1.15.7
-f8bbdd78c33c.mylabserver.com   NotReady   <none>   79s     v1.15.7
+`sudo kubeadm join $some_ip:6443 --token $some_token --discovery-token-ca-cert-hash $some_hash`
 
-Note: The nodes are expected to have a STATUS of NotReady at this point
+`sudo kubeadm join <IP_ADDRESS> --token <TOKEN> \`
+    `--discovery-token-ca-cert-hash sha256:<HASH>`
 
 
-Configure networking so that the cluster is fully functional. K8s supports many different networking plugins but we will use Flannel for this instance #
-Flannel documentation: https://coreos.com/flannel/docs/latest/
-
-On all three nodes, run the following:
-This will permenantly set this value even if the server is restarted
-echo "net.bridge.bridge-nf-call-iptables=1" | sudo tee -a /etc/sysctl.conf
-
-For the last command to take effect immediately, do this. 
-sudo sysctl -p
+_If you have trouble with line breaks, just paste the command into a text editor, remove the line breaks and paste it back into the terminal._
 
 
-Install Flannel in the cluster by running this only on the Master node. Apply just puts a configuration into our cluster. We're pulling the yaml for flannel off the internet
-kubectl apply -f https://raw.githubusercontent.com/flannel-io/flannel/master/Documentation/kube-flannel-old.yaml
+**From your Kube Master node, verify that all nodes have successfully joined the cluster**
 
-Now that networking is done, verify that all the nodes now have a STATUS of "Ready":
-kubectl get nodes
+`kubectl get nodes`
 
-You should see all three of your servers listed, and all should have a STATUS of "Ready". It should look something like this:
 
-NAME                           STATUS   ROLES    AGE   VERSION
-f8bbdd78c31c.mylabserver.com   Ready    master   15m   v1.15.7
-f8bbdd78c32c.mylabserver.com   Ready    <none>   12m   v1.15.7
-f8bbdd78c33c.mylabserver.com   Ready    <none>   12m   v1.15.7
+_You should see all three of your nodes listed. It should look something like this:_
 
-Note: It may take a few moments for all nodes to enter the "Ready" status, so if they are not all "Ready", wait a few moments and try again.
 
-It is also a good idea to verify that the Flannel pods are up and running. Run this command to get a list of system pods:
+`NAME                           STATUS     ROLES    AGE     VERSION`
 
-kubectl get pods -n kube-system
+`f8bbdd78c31c.mylabserver.com   NotReady   master   4m22s   v1.15.7`
 
-Expected output:
+`f8bbdd78c32c.mylabserver.com   NotReady   <none>   85s     v1.15.7`
 
-NAME                                                   READY   STATUS    RESTARTS   AGE
-coredns-5d4dd4b4db-4hx4f                               1/1     Running   0          15m
-coredns-5d4dd4b4db-jb6gz                               1/1     Running   0          15m
-etcd-f8bbdd78c31c.mylabserver.com                      1/1     Running   0          14m
-kube-apiserver-f8bbdd78c31c.mylabserver.com            1/1     Running   0          15m
-kube-controller-manager-f8bbdd78c31c.mylabserver.com   1/1     Running   0          15m
-kube-flannel-ds-amd64-mh2c7                            1/1     Running   0          71s
-kube-flannel-ds-amd64-qk7zl                            1/1     Running   0          71s
-kube-flannel-ds-amd64-srnb6                            1/1     Running   0          71s
-kube-proxy-2g26k                                       1/1     Running   0          13m
-kube-proxy-cqls4                                       1/1     Running   0          15m
-kube-proxy-x7qwl                                       1/1     Running   0          12m
-kube-scheduler-f8bbdd78c31c.mylabserver.com            1/1     Running   0          14m
+`f8bbdd78c33c.mylabserver.com   NotReady   <none>   79s     v1.15.7`
 
-You should have three pods with "flannel" in the name, and all three should have a status of "Running".
+
+_Note: The nodes are expected to have a STATUS of NotReady at this point_
+
+
+# 5. Configure networking
+
+> Networking must be configured using plugins so that the cluster is fully functional. K8s supports many different networking plugins but we will use Flannel in this example
+
+_Flannel documentation: https://coreos.com/flannel/docs/latest/_
+
+
+**Configure iptables on all three nodes to prepare for the networking plugin**
+
+_Putting it in a file will permanently set this value even if the server is restarted_
+
+`echo "net.bridge.bridge-nf-call-iptables=1" | sudo tee -a /etc/sysctl.conf`
+
+
+**For the last command to take effect immediately, do this:**
+
+`sudo sysctl -p`
+
+
+**Install Flannel in the cluster by running this only on the Master node**
+
+_Apply just puts a configuration into our cluster. We're pulling the yaml for flannel off the internet_
+
+`kubectl apply -f https://raw.githubusercontent.com/flannel-io/flannel/master/Documentation/kube-flannel-old.yaml`
+
+
+**Now that networking is done, verify that all the nodes now have a STATUS of "Ready"**
+
+`kubectl get nodes`
+
+
+_You should see all three of your servers listed, and all should have a STATUS of "Ready". It should look something like this:_
+
+
+`NAME                           STATUS   ROLES    AGE   VERSION`
+
+`f8bbdd78c31c.mylabserver.com   Ready    master   15m   v1.15.7`
+
+`f8bbdd78c32c.mylabserver.com   Ready    <none>   12m   v1.15.7`
+
+`f8bbdd78c33c.mylabserver.com   Ready    <none>   12m   v1.15.7`
+
+
+_Note: It may take a few moments for all nodes to enter the "Ready" status, so if they are not all "Ready", wait a few moments and try again._
+
+_It is also a good idea to verify that the Flannel pods are up and running. Run `kubectl get pods -n kube-system` to get a list of system pods_
+
+_Expected output:_
+
+
+`NAME                                                   READY   STATUS    RESTARTS   AGE`
+
+`coredns-5d4dd4b4db-4hx4f                               1/1     Running   0          15m`
+
+`coredns-5d4dd4b4db-jb6gz                               1/1     Running   0          15m`
+
+`etcd-f8bbdd78c31c.mylabserver.com                      1/1     Running   0          14m`
+
+`kube-apiserver-f8bbdd78c31c.mylabserver.com            1/1     Running   0          15m`
+
+`kube-controller-manager-f8bbdd78c31c.mylabserver.com   1/1     Running   0          15m`
+
+`kube-flannel-ds-amd64-mh2c7                            1/1     Running   0          71s`
+
+`kube-flannel-ds-amd64-qk7zl                            1/1     Running   0          71s`
+
+`kube-flannel-ds-amd64-srnb6                            1/1     Running   0          71s`
+
+`kube-proxy-2g26k                                       1/1     Running   0          13m`
+
+`kube-proxy-cqls4                                       1/1     Running   0          15m`
+
+`kube-proxy-x7qwl                                       1/1     Running   0          12m`
+
+`kube-scheduler-f8bbdd78c31c.mylabserver.com            1/1     Running   0          14m`
+
+
+_You should have three pods with "flannel" in the name, and all three should have a status of "Running"._
 
 
 In order to run and manage containers with Kubernetes, you will need to use pods. We will create a simple pod and then we will look at some ways to explore and interact with pods in your Kubernetes cluster. When running pods on K8s, it is called 'scheduling'

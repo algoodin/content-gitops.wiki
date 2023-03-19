@@ -1,4 +1,4 @@
-# 1. Set up the nodes
+# 1. Build Nodes
 > A basic K8s cluster consists of three nodes; one control plane node and two worker nodes. You can have more than one control plane node for high availability. I will use three AWS EC2s. 
 
 * I will use a specific version of Ubuntu
@@ -13,7 +13,7 @@
 * AMI Location: 892710030684/Ubuntu 18.04 -kubernetes-v1.12.2_flannel-2022-08-22-080845
 * security group has complicated inbound rules
 
-# 2. Install docker
+# 2. Install Docker
 > K8s requires a container runtime to run each node. Therefore, the next thing to do after standing up the servers is to install a runtime like docker or containerd onto each node.
 > It may be a good idea to install an older docker package instead of the latest. This is because the latest is not always the most stable and kubeadm may not accept it.
 
@@ -89,7 +89,7 @@ _Here we are specifying a specific version_
 `kubeadm version`
 
 
-# 4. Bootstrap the cluster
+# 4. Bootstrap the Cluster
 
 > Now we are ready to get a real Kubernetes cluster up and running! We will bootstrap the cluster on the control plane node. Then, we will join each of the two worker nodes to the cluster, forming an actual multi-node Kubernetes cluster.
 
@@ -146,7 +146,7 @@ _You should see all three of your nodes listed. It should look something like th
 _Note: The nodes are expected to have a STATUS of NotReady at this point_
 
 
-# 5. Configure networking
+# 5. Configure Networking
 
 > Networking must be configured using plugins so that the cluster is fully functional. K8s supports many different networking plugins but we will use Flannel in this example
 
@@ -211,7 +211,7 @@ _Expected output:_
 _You should have three pods with "flannel" in the name, and all three should have a status of "Running"._
 
 
-# 6. Understand use of pods
+# 6. Understand Pods
 
 > In order to run and manage containers with Kubernetes, you will need to use pods. We will create a simple pod and then we will look at some ways to explore and interact with pods in your Kubernetes cluster. When running pods on K8s, it is called 'scheduling'.
 

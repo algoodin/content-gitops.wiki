@@ -1,32 +1,33 @@
-A basic K8s cluster consists of three nodes. I will use three AWS EC2s: one control plane node and two worker nodes. You can have more than one control plane node for high availability. 
+A basic K8s cluster consists of three nodes; one control plane node and two worker nodes. You can have more than one control plane node for high availability. I will use three AWS EC2s. 
 
-K8s requires a container run time to run each node (docker or containers)
+# 1. Set up the nodes
+* Ubuntu
+* micros are too weak. We need smalls or mediums
 
-* kubeadm will allow me to build the cluster more efficiently. It will establish the control pane service on the control plane node as a container
-* kubelet is an agent
-* kubectl is our cli
+**Add the GPG key**
 
-# Setting up the servers
-Ubuntu
-micros are too weak. We need smalls or mediums
+`curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -`
 
-# The first step in setting up a new cluster is to install a container runtime such as Docker. In this lesson, we will be installing Docker on our three servers in preparation for standing up a Kubernetes cluster.
+**Add the docker repo**
 
-# Add the GPG key
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
+`sudo add-apt-repository \`
 
-# Add the docker repo
-sudo add-apt-repository \
-"deb [arch=amd64] https://download.docker.com/linux/ubuntu \
-$(lsb_release -cs) \
-stable"
+`"deb [arch=amd64] https://download.docker.com/linux/ubuntu \`
 
-# Anytime you add a repo, you have to update
-sudo apt-get update
+`$(lsb_release -cs) \`
 
-# Install docker
-# Installing a specific package from the lesson but you might want to update to new version. However, kubeadm may not accept the new version if it is not stable. 
-sudo apt-get install -y docker-ce=18.06.1~ce~3-0~ubuntu
+`stable"`
+
+
+**Anytime you add a repo, you have to update**
+
+`sudo apt-get update`
+
+# 2. Install docker
+K8s requires a container runtime to run each node. Therefore, the next thing to do after standing up the servers is to install a runtime like docker or containerd onto each node.
+Installing a specific package from the lesson but you might want to update to new version. However, kubeadm may not accept the new version if it is not stable. 
+
+`sudo apt-get install -y docker-ce=18.06.1~ce~3-0~ubuntu`
 
 # To prevent the image from updating to new version, hold it using this command
 sudo apt-mark hold docker-ce
@@ -64,6 +65,12 @@ sudo apt-mark hold kubelet kubeadm kubectl
 
 # After installing these components, verify that kubeadm is working by getting the version info.
 kubeadm version
+
+
+### K8s Components
+* kubeadm will allow me to build the cluster more efficiently. It will establish the control pane service on the control plane node as a container
+* kubelet is an agent
+* kubectl is our cli
 
 ## Bootstrap the cluster ## 
 

@@ -3,7 +3,15 @@
 
 * I will use a specific version of Ubuntu
 * micros are too weak. We need smalls or mediums
-
+* Ubuntu
+* t2.medium
+* gp2 EBS volumes with 20GiB of storage
+* flannel installed
+* flux installed
+* AMI ID: ami-070a44312706af845
+* AMI Name: Ubuntu 18.04 -kubernetes-v1.12.2_flannel-2022-08-22-080845
+* AMI Location: 892710030684/Ubuntu 18.04 -kubernetes-v1.12.2_flannel-2022-08-22-080845
+* security group has complicated inbound rules
 
 # 2. Install docker
 > K8s requires a container runtime to run each node. Therefore, the next thing to do after standing up the servers is to install a runtime like docker or containerd onto each node.
@@ -79,14 +87,6 @@ _Here we are specifying a specific version_
 **After installing these components, verify that kubeadm is working by getting the version info.**
 
 `kubeadm version`
-
-
-## Kubernetes Components
-* There are many important components that make up Kubernetes.
-* kubeadm is a tool that automates much of the cluster setup. It allows us to build it more efficiently and establishes the control plane service on the control plane node as a container
-* kubelet is an essential component to the cluster because it is an agent on each node that serves as a middle man between K8s API and docker containers. Manages each node by telling containers to spin up spin down
-* kubectl is a tool that lets us administer the cluster
-* NOTE: There are some issues being reported when installing version 1.12.2-00 from the Kubernetes ubuntu repositories. Please use version 1.15.7-00 for kubelet, kubeadm, and kubectl.
 
 
 # 4. Bootstrap the cluster
@@ -278,101 +278,100 @@ _You should have three pods with "flannel" in the name, and all three should hav
 `kubectl exec busybox -- curl $nginx_pod_ip`
 
 
-Components
-etcd: Provides distributed, synchronized data storage for the cluster state
-kube-apiserver: Serves the K8s API, the primary interface for the cluster
-kube-controller-manager: Bundles several components into one package -- don't worry about this one
-kube-scheduler: Schedules pods to run on individual nodes
-kube-proxy: Handles network communication between nodes by adding firewall routing rules
+# 7. Understand Deployments
 
-With kubeadm, many of these components are run as pods within the cluster itself
+> Deployments are an important tool if you want to take full advantage of the automation capabilities provided by Kubernetes. They are useful for scaling, rolling updates, and self-healing. We will also create a simple deployment in our cluster and explore how we can interact with it.
 
-Deployments are an important tool if you want to take full advantage of the automation capabilities provided by Kubernetes. They are useful for scaling, rolling updates, and self-healing. We will also create a simple deployment in our cluster and explore how we can interact with it.
+**Create a deployment**
 
-Create a deployment:
-
-cat <<EOF | kubectl create -f -apiVersion: apps/v1
-kind: Deployment
-metadata: 
-name: nginx-deployment  
-labels: 
-app: nginx 
-spec: 
-replicas: 2  
-selector: 
-matchLabels: 
-app: nginx  
-template: 
-metadata: 
-labels: 
-app: nginx  
-spec:
-containers: 
-- name: nginx
-image: nginx:1.15.4 
-ports:
-- containerPort: 80
-EOF
+    cat <<EOF | kubectl create -f -apiVersion: apps/v1
+    kind: Deployment
+    metadata: 
+    name: nginx-deployment  
+    labels: 
+    app: nginx 
+    spec: 
+    replicas: 2  
+    selector: 
+    matchLabels: 
+    app: nginx  
+    template: 
+    metadata: 
+    labels: 
+    app: nginx  
+    spec:
+    containers: 
+    - name: nginx
+    image: nginx:1.15.4 
+    ports:
+    - containerPort: 80
+    EOF
 
 
-Get a list of deployments:
-kubectl get deployments
+**Get a list of deployments**
+
+`kubectl get deployments`
 
 
-Get more information about a deployment:
-kubectl describe deployment nginx-deployment
+**Get more information about a deployment**
+
+`kubectl describe deployment nginx-deployment`
 
 
-Get a list of pods:
-kubectl get pods
+**Get a list of pods**
 
-You should see two pods created by the deployment.
+`kubectl get pods`
 
-While deployments provide a great way to automate the management of your pods, you need a way to easily communicate with the dynamic set of replicas managed by a deployment. Services allow you to communicate with pods even if they are created or destroyed. It provides a load balancer for the pods... almost like an abstraction layer over the pods. 
-
-Create a NodePort service on top of your nginx pods:
-
-cat << EOF | kubectl create -f -
-kind: Service
-apiVersion: v1
-metadata:
-  name: nginx-service
-spec:
-  selector:
-    app: nginx
-  ports:
-  - protocol: TCP
-    port: 80
-    targetPort: 80
-    nodePort: 30080
-  type: NodePort
-EOF
-
-Get a list of services in the cluster.
-kubectl get svc
-
-You should see your service called nginx-service.
-
-Since this is a NodePort service, you should be able to access it using port 30080 on any of your cluster's servers. You can test this with the command:
-curl localhost:30080
-
-You should get an HTML response from nginx!
+_You should see two pods created by the deployment._
 
 
-kubectl get nodes
-kubectl get pods --all-namespaces
-kubectl get pods -o wide
-kubectl get pods -n cube-system
-sudo systemctl status kubelet
+# 8. Understand Services
+
+> While deployments provide a great way to automate the management of your pods, you need a way to easily communicate with the dynamic set of replicas managed by a deployment. Services allow you to communicate with pods even if they are created or destroyed. It provides a load balancer for the pods... almost like an abstraction layer over the pods. 
+
+**Create a NodePort service on top of your nginx pods**
+
+    cat << EOF | kubectl create -f -
+    kind: Service
+    apiVersion: v1
+    metadata:
+      name: nginx-service
+    spec:
+      selector:
+        app: nginx
+      ports:
+      - protocol: TCP
+        port: 80
+        targetPort: 80
+        nodePort: 30080
+      type: NodePort
+    EOF
 
 
-Ubuntu
-t2.medium
-gp2 EBS volumes with 20GiB of storage
-flannel installed
-flux installed
-AMI ID: ami-070a44312706af845
-AMI Name: Ubuntu 18.04 -kubernetes-v1.12.2_flannel-2022-08-22-080845
-AMI Location: 892710030684/Ubuntu 18.04 -kubernetes-v1.12.2_flannel-2022-08-22-080845
+**Get a list of services in the cluster**
+`kubectl get svc`
 
-security group has complicated inbound rules
+_You should see your service called nginx-service._
+_Since this is a NodePort service, you should be able to access it using port 30080 on any of your cluster's servers. You can test this with the command `curl localhost:30080` and you should get an HTML response from nginx!_
+
+
+## Kubernetes Components
+* There are many important components that make up Kubernetes.
+* kubeadm is a tool that automates much of the cluster setup. It allows us to build it more efficiently and establishes the control plane service on the control plane node as a container
+* kubelet is an essential component to the cluster because it is an agent on each node that serves as a middle man between K8s API and docker containers. Manages each node by telling containers to spin up spin down
+* kubectl is a tool that lets us administer the cluster
+* NOTE: There are some issues being reported when installing version 1.12.2-00 from the Kubernetes ubuntu repositories. Please use version 1.15.7-00 for kubelet, kubeadm, and kubectl.
+* etcd: Provides distributed, synchronized data storage for the cluster state
+* kube-apiserver: Serves the K8s API, the primary interface for the cluster
+* kube-controller-manager: Bundles several components into one package -- don't worry about this one
+* kube-scheduler: Schedules pods to run on individual nodes
+* kube-proxy: Handles network communication between nodes by adding firewall routing rules
+* With kubeadm, many of these components are run as pods within the cluster itself
+
+
+## Useful Commands
+* kubectl get nodes
+* kubectl get pods --all-namespaces
+* kubectl get pods -o wide
+* kubectl get pods -n cube-system
+* sudo systemctl status kubelet

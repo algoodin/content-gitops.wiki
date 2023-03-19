@@ -1,4 +1,4 @@
-Three AWS EC2s: one control plane node and two worker nodes. You can have more than one control plane node for high availability. 
+A basic K8s cluster consists of three nodes. I will use three AWS EC2s: one control plane node and two worker nodes. You can have more than one control plane node for high availability. 
 
 K8s requires a container run time to run each node (docker or containers)
 

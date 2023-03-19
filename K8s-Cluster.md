@@ -216,7 +216,7 @@ kube-proxy: Handles network communication between nodes by adding firewall routi
 
 With kubeadm, many of these components are run as pods within the cluster itself
 
-Deployments are an important tool if you want to take full advantage of the automation capabilities provided by Kubernetes. We will also create a simple deployment in our cluster and explore how we can interact with it.
+Deployments are an important tool if you want to take full advantage of the automation capabilities provided by Kubernetes. They are useful for scaling, rolling updates, and self-healing. We will also create a simple deployment in our cluster and explore how we can interact with it.
 
 Create a deployment:
 

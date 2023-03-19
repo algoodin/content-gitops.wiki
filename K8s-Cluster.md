@@ -242,25 +242,16 @@ _You should have three pods with "flannel" in the name, and all three should hav
 **Create a simple pod running an nginx container**
 
 
-`cat << EOF | kubectl create -f -`
-
-`apiVersion: v1`
-
-`kind: Pod`
-
-`metadata:`
-
-  `name: nginx`
-
-`spec:`
-
-  `containers:`
-
-  `- name: nginx`
-
-  `image: nginx`
-
-`EOF`
+    cat << EOF | kubectl create -f -
+    apiVersion: v1
+    kind: Pod
+    metadata:
+      name: nginx
+    spec:
+      containers:
+      - name: nginx
+      image: nginx
+    EOF
 
 
 **Get a list of pods and verify that your new nginx pod is in the Running state**
@@ -285,31 +276,19 @@ _You should have three pods with "flannel" in the name, and all three should hav
 
 **Create a busy box pod to use for testing connectivity**
 
-`cat << EOF | kubectl create -f -`
-
-`apiVersion: v1`
-
-`kind: Pod`
-
-`metadata:`
-
-  `name: busybox`
-
-`spec:`
-
-  `containers:`
-
-  `- name: busybox`
-
-    `image: radial/busyboxplus:curl`
-
-    `args:`
-
-    `- sleep`
-
-    `- "1000"`
-
-`EOF`
+    cat << EOF | kubectl create -f -
+    apiVersion: v1
+    kind: Pod
+    metadata:
+      name: busybox
+    spec:
+      containers:
+      - name: busybox
+        image: radial/busyboxplus:curl
+        args:
+        - sleep
+        - "1000"
+    EOF
 
 
 **Get the IP addresses of your pods**

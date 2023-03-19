@@ -234,55 +234,92 @@ _Expected output:_
 _You should have three pods with "flannel" in the name, and all three should have a status of "Running"._
 
 
-In order to run and manage containers with Kubernetes, you will need to use pods. We will create a simple pod and then we will look at some ways to explore and interact with pods in your Kubernetes cluster. When running pods on K8s, it is called 'scheduling'
+# 6. Understand use of pods
 
-Create a simple pod running an nginx container:
-
-cat << EOF | kubectl create -f -
-apiVersion: v1
-kind: Pod
-metadata:
-  name: nginx
-spec:
-  containers:
-  - name: nginx
-  image: nginx
-EOF
-
-Get a list of pods and verify that your new nginx pod is in the Running state:
-kubectl get pods
-
-Get more information about your nginx pod:
-kubectl describe pod nginx
-
-Delete the pod:
-kubectl delete pod nginx
+> In order to run and manage containers with Kubernetes, you will need to use pods. We will create a simple pod and then we will look at some ways to explore and interact with pods in your Kubernetes cluster. When running pods on K8s, it is called 'scheduling'.
 
 
-Get more information about a specific node:
-kubectl describe node $node_name
+**Create a simple pod running an nginx container**
 
 
-Create a busy box pod to use for testing connectivity
-cat << EOF | kubectl create -f -
-apiVersion: v1
-kind: Pod
-metadata:
-  name: busybox
-spec:
-  containers:
-  - name: busybox
-    image: radial/busyboxplus:curl
-    args:
-    - sleep
-    - "1000"
-EOF
+`cat << EOF | kubectl create -f -`
 
-Get the IP addresses of your pods:
-kubectl get pods -o wide
+`apiVersion: v1`
 
-Get the IP address of one of the nginx pods, then contact that nginx pod from the busybox pod using the nginx pod's IP address:
-kubectl exec busybox -- curl $nginx_pod_ip
+`kind: Pod`
+
+`metadata:`
+
+  `name: nginx`
+
+`spec:`
+
+  `containers:`
+
+  `- name: nginx`
+
+  `image: nginx`
+
+`EOF`
+
+
+**Get a list of pods and verify that your new nginx pod is in the Running state**
+
+`kubectl get pods`
+
+
+**Get more information about your nginx pod**
+
+`kubectl describe pod nginx`
+
+
+**Delete the pod**
+
+`kubectl delete pod nginx`
+
+
+**Get more information about a specific node**
+
+`kubectl describe node $node_name`
+
+
+**Create a busy box pod to use for testing connectivity**
+
+`cat << EOF | kubectl create -f -`
+
+`apiVersion: v1`
+
+`kind: Pod`
+
+`metadata:`
+
+  `name: busybox`
+
+`spec:`
+
+  `containers:`
+
+  `- name: busybox`
+
+    `image: radial/busyboxplus:curl`
+
+    `args:`
+
+    `- sleep`
+
+    `- "1000"`
+
+`EOF`
+
+
+**Get the IP addresses of your pods**
+
+`kubectl get pods -o wide`
+
+
+**Get the IP address of one of the nginx pods, then contact that nginx pod from the busybox pod using the nginx pod's IP address**
+
+`kubectl exec busybox -- curl $nginx_pod_ip`
 
 
 Components

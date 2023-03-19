@@ -47,11 +47,7 @@ _Repeat all of these commands for the other two nodes_
 
 # 3. Install Kubernetes
 
-> Now that Docker is installed, we are ready to install Kubernetes. There are many important components that make up Kubernetes.  
-* > kubeadm is a tool that automates much of the cluster setup
-* > kubelet is an essential component to the cluster because it is an agent on each node that serves as a middle man between K8s API and docker containers. Manages each node by telling containers to spin up spin down
-* > kubectl is a tool that lets us administer the cluster
-* > NOTE: There are some issues being reported when installing version 1.12.2-00 from the Kubernetes ubuntu repositories. Please use version 1.15.7-00 for kubelet, kubeadm, and kubectl.
+> Now that Docker is installed, we are ready to install Kubernetes. 
 
 
 **Install GPG for K8s repos just like you did for docker**
@@ -92,21 +88,36 @@ K8s Components
 * kubeadm will allow me to build the cluster more efficiently. It will establish the control pane service on the control plane node as a container
 * kubelet is an agent
 * kubectl is our cli
+## Kubernetes Components
+* There are many important components that make up Kubernetes.  
+* kubeadm is a tool that automates much of the cluster setup
+* kubelet is an essential component to the cluster because it is an agent on each node that serves as a middle man between K8s API and docker containers. Manages each node by telling containers to spin up spin down
+* kubectl is a tool that lets us administer the cluster
+* NOTE: There are some issues being reported when installing version 1.12.2-00 from the Kubernetes ubuntu repositories. Please use version 1.15.7-00 for kubelet, kubeadm, and kubectl.
 
-Bootstrap the cluster ## 
 
-Now we are ready to get a real Kubernetes cluster up and running! We will bootstrap the cluster on the Kube master node. Then, we will join each of the two worker nodes to the cluster, forming an actual multi-node Kubernetes cluster.
+# 4. Bootstrap the cluster
 
-On the Kube master node, initialize the cluster (may take a while to finish). We need to specify the pod network cidr for a later step
-sudo kubeadm init --pod-network-cidr=10.244.0.0/16
+> Now we are ready to get a real Kubernetes cluster up and running! We will bootstrap the cluster on the control plane node. Then, we will join each of the two worker nodes to the cluster, forming an actual multi-node Kubernetes cluster.
 
-Set up the local kubeconfig:
-mkdir -p $HOME/.kube
-sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
-sudo chown $(id -u):$(id -g) $HOME/.kube/config
+**On the control plane node, initialize the cluster (It may take a while to finish). Within the command, we need to specify the pod network CIDR for a later step**
 
-Verify that the cluster is responsive and that Kubectl is working:
-kubectl version
+`sudo kubeadm init --pod-network-cidr=10.244.0.0/16`
+
+
+**Set up the local kubeconfig.**
+
+`mkdir -p $HOME/.kube`
+
+`sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config`
+
+`sudo chown $(id -u):$(id -g) $HOME/.kube/config`
+
+
+**Verify that the cluster is responsive and that kubectl is working.**
+
+`kubectl version`
+
 
 You should get Server Version as well as Client Version. Displaying the server version means that we were successful communicating with the server api
 

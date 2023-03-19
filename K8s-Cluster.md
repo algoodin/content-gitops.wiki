@@ -1,4 +1,4 @@
-Three AWS EC2s: one control plane node and two worker nodes
+Three AWS EC2s: one control plane node and two worker nodes. You can have more than one control plane node for high availability. 
 
 K8s requires a container run time to run each node (docker or containers)
 
@@ -69,7 +69,7 @@ kubeadm version
 
 # Now we are ready to get a real Kubernetes cluster up and running! We will bootstrap the cluster on the Kube master node. Then, we will join each of the two worker nodes to the cluster, forming an actual multi-node Kubernetes cluster.
 
-# On the Kube master node, initialize the cluster (may take a while to finish):
+# On the Kube master node, initialize the cluster (may take a while to finish). We need to specify the pod network cidr for a later step
 sudo kubeadm init --pod-network-cidr=10.244.0.0/16
 
 # Set up the local kubeconfig:
@@ -80,7 +80,7 @@ sudo chown $(id -u):$(id -g) $HOME/.kube/config
 # Verify that the cluster is responsive and that Kubectl is working:
 kubectl version
 
-# You should get Server Version as well as Client Version. The kubeadm init command should output a kubeadm join command containing a token and hash. Copy that command and run it with sudo on both worker nodes. It should look something like this:
+# You should get Server Version as well as Client Version. Displaying the server version means that we were successful communicating with the server api
 
 Client Version: version.Info{Major:"1", Minor:"15", GitVersion:"v1.15.7", GitCommit:"6c143d35bb11d74970e7bc0b6c45b6bfdffc0bd4", GitTreeState:"clean", BuildDate:"2019-12-11T12:42:56Z", GoVersion:"go1.12.12", Compiler:"gc", Platform:"linux/amd64"}
 Server Version: version.Info{Major:"1", Minor:"15", GitVersion:"v1.15.12", GitCommit:"e2a822d9f3c2fdb5c9bfbe64313cf9f657f0a725", GitTreeState:"clean", BuildDate:"2020-05-06T05:09:48Z", GoVersion:"go1.12.17", Compiler:"gc", Platform:"linux/amd64"}
@@ -91,6 +91,8 @@ sudo kubeadm join $some_ip:6443 --token $some_token --discovery-token-ca-cert-ha
 
 sudo kubeadm join <IP_ADDRESS> --token <TOKEN> \
     --discovery-token-ca-cert-hash sha256:<HASH>
+
+If you have trouble with line breaks, just paste the command into a text editor, remove the line breaks and paste it back into the terminal
 
 
 # From your Kube Master node, verify that all nodes have successfully joined the cluster:
@@ -105,11 +107,160 @@ f8bbdd78c33c.mylabserver.com   NotReady   <none>   79s     v1.15.7
 # Note: The nodes are expected to have a STATUS of NotReady at this point
 
 
+# Configure networking so that the cluster is fully functional. K8s supports many different networking plugins but we will use Flannel for this instance #
+Flannel documentation: https://coreos.com/flannel/docs/latest/
+
+# On all three nodes, run the following:
+This will permenantly set this value even if the server is restarted
+echo "net.bridge.bridge-nf-call-iptables=1" | sudo tee -a /etc/sysctl.conf
+
+For the last command to take effect immediately, do this. 
+sudo sysctl -p
 
 
+# Install Flannel in the cluster by running this only on the Master node. Apply just puts a configuration into our cluster. We're pulling the yaml for flannel off the internet
+kubectl apply -f https://raw.githubusercontent.com/flannel-io/flannel/master/Documentation/kube-flannel-old.yaml
 
+# Now that networking is done, verify that all the nodes now have a STATUS of "Ready":
+kubectl get nodes
+
+# You should see all three of your servers listed, and all should have a STATUS of "Ready". It should look something like this:
+
+NAME                           STATUS   ROLES    AGE   VERSION
+f8bbdd78c31c.mylabserver.com   Ready    master   15m   v1.15.7
+f8bbdd78c32c.mylabserver.com   Ready    <none>   12m   v1.15.7
+f8bbdd78c33c.mylabserver.com   Ready    <none>   12m   v1.15.7
+
+# Note: It may take a few moments for all nodes to enter the "Ready" status, so if they are not all "Ready", wait a few moments and try again.
+
+# It is also a good idea to verify that the Flannel pods are up and running. Run this command to get a list of system pods:
+
+kubectl get pods -n kube-system
+
+# Expected output:
+
+NAME                                                   READY   STATUS    RESTARTS   AGE
+coredns-5d4dd4b4db-4hx4f                               1/1     Running   0          15m
+coredns-5d4dd4b4db-jb6gz                               1/1     Running   0          15m
+etcd-f8bbdd78c31c.mylabserver.com                      1/1     Running   0          14m
+kube-apiserver-f8bbdd78c31c.mylabserver.com            1/1     Running   0          15m
+kube-controller-manager-f8bbdd78c31c.mylabserver.com   1/1     Running   0          15m
+kube-flannel-ds-amd64-mh2c7                            1/1     Running   0          71s
+kube-flannel-ds-amd64-qk7zl                            1/1     Running   0          71s
+kube-flannel-ds-amd64-srnb6                            1/1     Running   0          71s
+kube-proxy-2g26k                                       1/1     Running   0          13m
+kube-proxy-cqls4                                       1/1     Running   0          15m
+kube-proxy-x7qwl                                       1/1     Running   0          12m
+kube-scheduler-f8bbdd78c31c.mylabserver.com            1/1     Running   0          14m
+
+# You should have three pods with "flannel" in the name, and all three should have a status of "Running".
+
+
+In order to run and manage containers with Kubernetes, you will need to use pods. We will create a simple pod and then we will look at some ways to explore and interact with pods in your Kubernetes cluster. When running pods on K8s, it is called 'scheduling'
+
+Create a simple pod running an nginx container:
+
+cat << EOF | kubectl create -f -
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx
+spec:
+  containers:
+  - name: nginx
+  image: nginx
+EOF
+
+Get a list of pods and verify that your new nginx pod is in the Running state:
+kubectl get pods
+
+Get more information about your nginx pod:
+kubectl describe pod nginx
+
+Delete the pod:
+kubectl delete pod nginx
+
+
+Get more information about a specific node:
+kubectl describe node $node_name
+
+
+# Create a busy box pod to use for testing connectivity
+cat << EOF | kubectl create -f -
+apiVersion: v1
+kind: Pod
+metadata:
+  name: busybox
+spec:
+  containers:
+  - name: busybox
+    image: radial/busyboxplus:curl
+    args:
+    - sleep
+    - "1000"
+EOF
+
+Get the IP addresses of your pods:
+kubectl get pods -o wide
+
+Get the IP address of one of the nginx pods, then contact that nginx pod from the busybox pod using the nginx pod's IP address:
+kubectl exec busybox -- curl $nginx_pod_ip
+
+
+# Components
+etcd: Provides distributed, synchronized data storage for the cluster state
+kube-apiserver: Serves the K8s API, the primary interface for the cluster
+kube-controller-manager: Bundles several components into one package -- don't worry about this one
+kube-scheduler: Schedules pods to run on individual nodes
+kube-proxy: Handles network communication between nodes by adding firewall routing rules
+
+With kubeadm, many of these components are run as pods within the cluster itself
+
+Deployments are an important tool if you want to take full advantage of the automation capabilities provided by Kubernetes. We will also create a simple deployment in our cluster and explore how we can interact with it.
+
+Create a deployment:
+
+cat <<EOF | kubectl create -f -apiVersion: apps/v1
+kind: Deployment
+metadata: 
+name: nginx-deployment  
+labels: 
+app: nginx 
+spec: 
+replicas: 2  
+selector: 
+matchLabels: 
+app: nginx  
+template: 
+metadata: 
+labels: 
+app: nginx  
+spec:
+containers: 
+- name: nginx
+image: nginx:1.15.4 
+ports:
+- containerPort: 80
+EOF
+
+
+Get a list of deployments:
+kubectl get deployments
+
+
+Get more information about a deployment:
+kubectl describe deployment nginx-deployment
+
+
+Get a list of pods:
+kubectl get pods
+
+You should see two pods created by the deployment.
 kubectl get nodes
 kubectl get pods --all-namespaces
+kubectl get pods -o wide
+kubectl get pods -n cube-system
+sudo systemctl status kubelet
 
 
 Ubuntu

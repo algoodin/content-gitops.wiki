@@ -16,5 +16,18 @@ You will need to fork the Linux Academy repo to your own GitHub Account. You wil
 
 **Select the button to proceed**
 
-# 2. 
+# 2. Setup Docker Hub repo
 
+**Login to your Docker Hub account and create a public repo named 'gitops'**
+
+# 3. Edit /.github/workflows/pythonapp.yml to show the following:
+
+    docker login --username=algoodin --password=${{ secrets.DOCKERPW }}
+    docker image build -t algoodin/gitops:hellov1.0 .
+    docker push algoodin/gitops:hellov1.0
+
+
+
+You can push a new image to this repository using the CLI
+docker tag local-image:tagname new-repo:tagname
+docker push new-repo:tagname

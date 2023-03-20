@@ -1,3 +1,5 @@
 > We will be using Github Actions for our build workflow. It will build/compile our app source code, and send an image to Docker Hub. Once the image is in Docker Hub, the K8s manifest YAML can refer to the image that has been tagged, and flux can synchronize the manifest with the cluster. 
 
-Refer to docs > Using Pull Requests for Release Gating
+The Docker hub Link is: https://hub.docker.com/repository/docker/linuxacademycontent/gitops
+
+You will need to fork the Linux Academy repo to your own GitHub Account. You will also need an account on Docker Hub to push container images to. For the workflow that has been setup to work properly, you will need to substitute your username into the workflow where the docker login command is done. You will also need to add a secret to your github repo for the Docker Hub password. It is suggested you add your dockerhub password as a secret named DOCKERPW in your github repo.

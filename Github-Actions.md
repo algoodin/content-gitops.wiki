@@ -26,6 +26,15 @@ You will need to fork the Linux Academy repo to your own GitHub Account. You wil
     docker image build -t algoodin/gitops:hellov1.0 .
     docker push algoodin/gitops:hellov1.0
 
+# 4. Setup DOCKERPW in Secrets
+
+Settings > Secrets > Add a new secret > give DOCKERPW as Name > input password into Value field > Save
+
+# 5. Test Build Event
+
+Make a simple change to the app source code and commit
+
+View Actions tab to see new push event triggered
 
 
 You can push a new image to this repository using the CLI

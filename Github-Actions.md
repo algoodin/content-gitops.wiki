@@ -53,11 +53,20 @@ On the main GitHub content-gitops page, click on the Branch master dropdown. Put
 
 Get into this branch's app.py and change it. Make that line with hello read like this now:
 
-return "Hello Silly Goose!"
+    return "Hello Silly Goose!"
+
 
 **Commit the changes**
 
-Now get back into the master branch, out in the main content-gitops directory, and we've got a new green button, Compare & pull request. Click on it to start a pull request. On the next screen, there are a couple of dropdowns. The first is where we're pulling to, which we want to be our own master branch. The second should be the feature branch. As long as we get a green "Able to merge" note, we're good to go. Put a comment in there (something like Create Pull Request for Lab), and we can click on Create pull request.
+Now get back into the master branch, out in the main content-gitops directory, and we've got a new green button, Compare & pull request. 
+
+
+**Click on it to start a pull request** 
+
+On the next screen, there are a couple of dropdowns. The first is where we're pulling to, which we want to be our own master branch. The second should be the feature branch. As long as we get a green "Able to merge" note, we're good to go. Put a comment in there (something like Create Pull Request for Lab), and we can click on Create pull request.
+
+
+**Confirm Merge**
 
 Out in the Pull requests tab, once we have no conflicts and all tests have passed, we can click on Merge pull request, and then Confirm merge. We'll get a message telling us it's safe to delete the feature branch.
 

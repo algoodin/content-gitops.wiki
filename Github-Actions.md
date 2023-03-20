@@ -71,3 +71,16 @@ On the next screen, there are a couple of dropdowns. The first is where we're pu
 Out in the Pull requests tab, once we have no conflicts and all tests have passed, we can click on Merge pull request, and then Confirm merge. We'll get a message telling us it's safe to delete the feature branch.
 
 If we look up in our Actions tab, we'll see the pull request fired off the application build. Further, if we go look in our Docker Hub repository page (and refresh it), we'll see that the new build got updated.
+
+
+# 7. Prepare for Flux
+
+So far, what we've done is essentially set up communication between Github and a Docker Hub repositories. We configured Github to send a rebuilt app.py to Docker Hub in a couple of scenarios, a push or a pull request.
+
+But our manager wants to use Flux, and we haven't touched it. We're not going to either, but we are going to get ready for it.
+
+Let's head into the docs folder in our master branch. In there is a Sample_YAML.md. Click on that to get it open. Grab the code under the The following is a YAML file to create a deployment of the sample Python Application. line.
+
+Now navigate to the repository's workloads directory. Click the Create new file button. Name it hello.yaml, and paste that code we copied. Now we can set our version number correctly. The last line of code ends in hellov1.0. Set that 1.0 to our current version and click Commit new file.
+
+Flux, if it was set up and running, would see this new version, and then deploy the new container to a Kubernetes cluster.

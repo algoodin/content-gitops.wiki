@@ -35,8 +35,3 @@ Settings > Secrets > Add a new secret > give DOCKERPW as Name > input password i
 Make a simple change to the app source code and commit
 
 View Actions tab to see new push event triggered
-
-
-You can push a new image to this repository using the CLI
-docker tag local-image:tagname new-repo:tagname
-docker push new-repo:tagname

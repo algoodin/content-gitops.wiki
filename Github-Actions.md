@@ -3,3 +3,15 @@
 The Docker hub Link is: https://hub.docker.com/repository/docker/linuxacademycontent/gitops
 
 You will need to fork the Linux Academy repo to your own GitHub Account. You will also need an account on Docker Hub to push container images to. For the workflow that has been setup to work properly, you will need to substitute your username into the workflow where the docker login command is done. You will also need to add a secret to your github repo for the Docker Hub password. It is suggested you add your dockerhub password as a secret named DOCKERPW in your github repo.
+
+# 1. Enable Github Actions Workflow Within Forked Repo
+
+**Click on Actions and observe the following message:**
+    Workflows aren’t being run on this forked repository
+    Because this repository contained workflow files when it was forked, we have disabled them from running on this fork. Make sure you understand the 
+    configured workflows and their expected usage before enabling Actions on this repository.
+
+**Select the button to proceed**
+
+# 2. 
+

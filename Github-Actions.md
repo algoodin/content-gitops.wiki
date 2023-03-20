@@ -46,3 +46,19 @@ Within the pythonapp.yml workflow file, change 'push' to 'pull_request'
       pull_request:
         paths:
         - 'python/*'
+
+**Create a feature branch**
+
+On the main GitHub content-gitops page, click on the Branch master dropdown. Put feature branch in the text box, and click on Create branch: feature branch. We'll be dumped into that new branch.
+
+Get into this branch's app.py and change it. Make that line with hello read like this now:
+
+return "Hello Silly Goose!"
+
+**Commit the changes**
+
+Now get back into the master branch, out in the main content-gitops directory, and we've got a new green button, Compare & pull request. Click on it to start a pull request. On the next screen, there are a couple of dropdowns. The first is where we're pulling to, which we want to be our own master branch. The second should be the feature branch. As long as we get a green "Able to merge" note, we're good to go. Put a comment in there (something like Create Pull Request for Lab), and we can click on Create pull request.
+
+Out in the Pull requests tab, once we have no conflicts and all tests have passed, we can click on Merge pull request, and then Confirm merge. We'll get a message telling us it's safe to delete the feature branch.
+
+If we look up in our Actions tab, we'll see the pull request fired off the application build. Further, if we go look in our Docker Hub repository page (and refresh it), we'll see that the new build got updated.

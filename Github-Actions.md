@@ -37,3 +37,7 @@ Make a simple change to the app source code and commit
 View Actions tab to see new push event triggered
 
 > At this point, we have a functioning application and workflow that triggers upon every new commit!
+
+# 6. Change From Push to Pull Event
+
+Within the pythonapp.yml workflow file, change 'push' to 'pull_request'

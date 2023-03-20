@@ -6,6 +6,8 @@ You will need to fork the Linux Academy repo to your own GitHub Account. You wil
 
 # 1. Enable Github Actions Workflow Within Forked Repo
 
+> When you fork a repo that has workflow files already in it, you have to manually enable the workflow within Actions or else it will not catch the event whenever commits are made.
+
 **Click on Actions and observe the following message:**
     Workflows aren’t being run on this forked repository
     Because this repository contained workflow files when it was forked, we have disabled them from running on this fork. Make sure you understand the 

@@ -41,3 +41,8 @@ View Actions tab to see new push event triggered
 # 6. Change From Push to Pull Event
 
 Within the pythonapp.yml workflow file, change 'push' to 'pull_request'
+
+    on:
+      pull_request:
+        paths:
+        - 'python/*'

@@ -1,4 +1,4 @@
-_ACG Hands-On GitOps, Lesson "Synchronizing Target Platforms with Upstream VCS Repos"_
+_ACG Hands-On GitOps, Lessons "Synchronizing Target Platforms with Upstream VCS Repos" and "Application Build and Deployment Automation"_
 
 Two ways to synchronize: push and pull
 
@@ -59,3 +59,20 @@ _we should see hello running in namespace lasample_
 
 now we can see that hello is running and it came from the correct image within dockerhub and has the 1.2.2 tag
 
+
+
+Deployment to production would be similar to how it was deployed in QA in that we would specify the path when installing flux. If it has been previously installed, everything would be unchanged except for the path
+
+You'll need to go into the workloads folder and update the yaml to show the correct container version before flux pulls it in
+
+    fluxctl install \
+    --git-user=${GHUSER} \
+    --git-email=${GHUSER}@users.noreply.github.com \
+    --git-url=git@github.com:${GHUSER}/content-gitops \
+    --git-path=namespaces,production \
+    --namespace=flux | kubectl apply -f -
+
+
+`fluxctl sync`
+
+`fluxctl list-workloads --all-namespaces`
